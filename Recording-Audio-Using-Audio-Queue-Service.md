@@ -65,4 +65,27 @@ AudioFileWritePackets (                     // 1
 ```
 
 1. 이 메서드는 `AudioFile.h` 헤더 파일에 정의되어 있으며 Buffer의 내용을 Audio DataFile에 저장한다
-2. 오디오 
+2. 데이터가 쓰여질 AudioFile을 가리킨다. 그리고 `pAqData` 변수는 상태 관리를 위해 만든 커스텀 객체를 가리킨다
+3. `false`를 입력할 경우 데이터 캐싱이 되지 않음을 의미한다
+4. Audio Data가 쓰여진 바이트의 수가 입력된다. `inBuffer` 변수는 Callback으로 넘어간 AudioQueueBuffer 나타낸다
+5. AudioData를 위한 Packet Description 배열을 의미한다. NULL은 필요한 Packet Description이 없음을 의미한다. (CBR의 경우 필요하지 않음)
+6. 쓰여질 Packet의 Index 정보
+7. Input의 경우 Write할 Packet의 수, Output의 경우 Written된 Packet의 수
+8. Audio 파일에 쓸 새로운 데이터
+
+#### Enqueuing an Audio Queue Buffer 
+AudioQueueBuffer의 데이터가 오디오 파일에 쓰여졌기 때문에, Callback은 Buffer를 AudioQueue에 Enqueueing 한다. 다시 AudioQueue로 돌아가면 새롭게 들어오는 데이터를 수용하길 기다린다. 
+
+```
+AudioQueueEnqueueBuffer (                    // 1
+    pAqData->mQueue,                         // 2
+    inBuffer,                                // 3
+    0,                                       // 4
+    NULL                                     // 5
+);
+```
+1. `AudioQueueEnqueueBuffer` 메서드는 AudioQueueBuffer를 AudioQueue's Buffer Queue에 넣는다
+2. AudioQueue에 지정된 AudioQueueBuffer를 Add한다. `pAqData` 변수는 AudioQueue의 상태를 관리하기 위한 사용자 지정 커스텀 구조체이다. 
+3. Enqueue할 AudioQueueBuffer를 가리킨다
+4. AudioQueueBuffer의 데이터의 Packet Description의 수이다. Recording에 이 변수는 사용되지 않기 때문에 0을 입력된다
+5. AudioQueueBuffer의 데이터를 설명하는 Packet Descriptions의 배열이다. Recording엔 사용되지 않기 때문에 NULL로 설정한다
