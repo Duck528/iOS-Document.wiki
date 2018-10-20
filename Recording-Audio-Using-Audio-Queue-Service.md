@@ -89,3 +89,43 @@ AudioQueueEnqueueBuffer (                    // 1
 3. Enqueue할 AudioQueueBuffer를 가리킨다
 4. AudioQueueBuffer의 데이터의 Packet Description의 수이다. Recording에 이 변수는 사용되지 않기 때문에 0을 입력된다
 5. AudioQueueBuffer의 데이터를 설명하는 Packet Descriptions의 배열이다. Recording엔 사용되지 않기 때문에 NULL로 설정한다
+
+#### Recording Audio Queue Callback
+```
+static void HandleInputBuffer (
+    void                                 *aqData,
+    AudioQueueRef                        inAQ,
+    AudioQueueBufferRef                  inBuffer,
+    const AudioTimeStamp                 *inStartTime,
+    UInt32                               inNumPackets,
+    const AudioStreamPacketDescription   *inPacketDesc
+) {
+    AQRecorderState *pAqData = (AQRecorderState *) aqData;               // 1
+ 
+    if (inNumPackets == 0 &&                                             // 2
+          pAqData->mDataFormat.mBytesPerPacket != 0)
+       inNumPackets =
+           inBuffer->mAudioDataByteSize / pAqData->mDataFormat.mBytesPerPacket;
+ 
+    if (AudioFileWritePackets (                                          // 3
+            pAqData->mAudioFile,
+            false,
+            inBuffer->mAudioDataByteSize,
+            inPacketDesc,
+            pAqData->mCurrentPacket,
+            &inNumPackets,
+            inBuffer->mAudioData
+        ) == noErr) {
+            pAqData->mCurrentPacket += inNumPackets;                     // 4
+    }
+   if (pAqData->mIsRunning == 0)                                         // 5
+      return;
+ 
+    AudioQueueEnqueueBuffer (                                            // 6
+        pAqData->mQueue,
+        inBuffer,
+        0,
+        NULL
+    );
+}
+```
