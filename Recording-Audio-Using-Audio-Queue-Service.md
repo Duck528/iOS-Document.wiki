@@ -1,0 +1,51 @@
+Audio Queue Service를 사용하여 Recording을 할 때, 목적지는 파일, 네트워크, 메모리의 객체 등 어디든지 될 수 있다. 이 문서에선 가장 기초적인 디스크 파일에 녹음하는 방법을 기술한다. 
+
+#### Recording 절차
+1. 상태, Format, 경로 등의 정보를 관리하기 위한 커스텀 구조체를 정의한다
+2. 실질적인 Recording을 수행하기 위핸 Audio Queue Callback을 정의한다
+3. 선택적으로 Audio Queue Buffer 사이즈를 정의한다. 쿠키를 사용하는 형식으로 녹음하는 경우 매직 쿠키로 작업할 코드를 작성한다
+4. 커스텀 구조체의 필드를 채운다. 이 작업에는 Audio Queue가 Recording 중인 파일의 스트림과 파일의 경로를 기재하는 작업이 포함된다
+5. Recording Audio Queue를 생성하고 Audio Queue Buffer를 만들도록 요청한다. 또한 Recording할 파일을 생성한다
+6. Audio Queue가 Recording을 시작하도록 요청한다
+7. Recording이 완료되면, Audio Queue가 멈추고 파기될 것을 요청한다. Audio Queue가 Dispose될 때 Buffer도 같이 Dispose 된다. 
+
+#### 상태관리를 위한 커스텀 구조체 정의
+```
+static const int kNumberBuffers = 3;                            // 1
+struct AQRecorderState {
+    AudioStreamBasicDescription  mDataFormat;                   // 2
+    AudioQueueRef                mQueue;                        // 3
+    AudioQueueBufferRef          mBuffers[kNumberBuffers];      // 4
+    AudioFileID                  mAudioFile;                    // 5
+    UInt32                       bufferByteSize;                // 6
+    SInt64                       mCurrentPacket;                // 7
+    bool                         mIsRunning;                    // 8
+};
+```
+
+1. AudioQueue가 사용할 버퍼의 수를 정의한다. 디폴트 값은 3으로 자세한 내용은 [이 문서]()를 참조한다
+2. `AudioStreamBasicDescription` 구조체는 디스크에 쓸 Audio 데이터 포맷을 나타낸다. 이 형식은 mQueue 필드로 지정된 Audio Queue에 의하여 사용된다. `mDataForat` 필드는 사용되는 Application의 코드에 의해 설정된다. AudioQueue의 `kAudioQueueProperty_StreamDescription` 프로퍼티를 쿼리하여 값을 업데이트 하는게 권장된다. 만약, MAC OS X v10.5라면 `kAudioConverterCurrentInputStreamDescription` 프로퍼티를 대신 사용한다
+3. RecordingAudioQueue는 Application에 의해 생성하여 삽입된다
+4. AudioQueue에 의해 관리되는 Buffer 들의 주소를 가리키는 포인터 배열이다
+5. AudioFile 객체로 Application이 Audio 데이터를 녹음할 파일을 나타낸다
+6. 각각의 AudioQueueBuffer 사이즈(단위 바이트)를 결정한다. 이 값은 이 예시에선 `DeriveBufferSize` 메서드에 의해 계산된다. 
+7. 현재 AudioQueueBuffer 로 부터 쓰여지는 Packet의 인덱스를 가리킨다
+8. AudioQueue가 현재 실행중인지 가리키는 Bool 변수 
+
+#### Recording Audio Queue Callback 작성
+```
+static void HandleInputBuffer (
+    void                                *aqData,             // 1
+    AudioQueueRef                       inAQ,                // 2
+    AudioQueueBufferRef                 inBuffer,            // 3
+    const AudioTimeStamp                *inStartTime,        // 4
+    UInt32                              inNumPackets,        // 5
+    const AudioStreamPacketDescription  *inPacketDesc        // 6
+)
+```
+1. 일반적으로 `aqData`는 AudioQueue를 위한 상태 정보를 담는 커스텀 구조체이다.
+2. 이 callback을 소유하는 AudioQueue 객체를 가리킨다
+3. 녹음될 Audio Data를 가지는 AudioQueueBuffer를 가리킨다
+4. 간단한 녹음에는 사용되지 않는 프로퍼티로, 자세한 내용은 [이 문서](https://developer.apple.com/library/archive/documentation/MusicAudio/Conceptual/AudioQueueProgrammingGuide/AQRecord/RecordingAudio.html#//apple_ref/doc/uid/TP40005343-CH4-SW4)를 참조한다
+5. 일반적으로 0은 CBR 데이터를 가리킨다. 자세한 내용은 [이 문서](https://developer.apple.com/library/archive/documentation/MusicAudio/Conceptual/AudioQueueProgrammingGuide/AQRecord/RecordingAudio.html#//apple_ref/doc/uid/TP40005343-CH4-SW4)를 참조한다
+6. Packet Description을 필요로 하는 압축된 Audio 데이터 Format으로, Packet Description은 Buffer의 Packet을 위한 Encoder에 의해 생성된다 
