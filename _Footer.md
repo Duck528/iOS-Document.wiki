@@ -1,1 +1,0 @@
-[참조 사이트](https://developer.apple.com/documentation/audiotoolbox/1501687-audioqueuenewinput)
