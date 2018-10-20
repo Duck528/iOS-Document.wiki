@@ -49,3 +49,20 @@ static void HandleInputBuffer (
 4. 간단한 녹음에는 사용되지 않는 프로퍼티로, 자세한 내용은 [이 문서](https://developer.apple.com/library/archive/documentation/MusicAudio/Conceptual/AudioQueueProgrammingGuide/AQRecord/RecordingAudio.html#//apple_ref/doc/uid/TP40005343-CH4-SW4)를 참조한다
 5. 일반적으로 0은 CBR 데이터를 가리킨다. 자세한 내용은 [이 문서](https://developer.apple.com/library/archive/documentation/MusicAudio/Conceptual/AudioQueueProgrammingGuide/AQRecord/RecordingAudio.html#//apple_ref/doc/uid/TP40005343-CH4-SW4)를 참조한다
 6. Packet Description을 필요로 하는 압축된 Audio 데이터 Format으로, Packet Description은 Buffer의 Packet을 위한 Encoder에 의해 생성된다 
+
+#### Writing an Audio Queue Buffer to Disk 
+Recording AudioQueue Callback의 첫 번째 임무는 Buffer를 디스크에 쓰는 일이다. 이 Buffer는 AudioQueue가 입력장치로 부터 받은 새로운 데이터를 막 채워넣기를 끝낸 Buffer이다. Callback은 `AudioFileWritePackets` 메서드를 사용한다. 
+```
+AudioFileWritePackets (                     // 1
+    pAqData->mAudioFile,                    // 2
+    false,                                  // 3
+    inBuffer->mAudioDataByteSize,           // 4
+    inPacketDesc,                           // 5
+    pAqData->mCurrentPacket,                // 6
+    &inNumPackets,                          // 7
+    inBuffer->mAudioData                    // 8
+);
+```
+
+1. 이 메서드는 `AudioFile.h` 헤더 파일에 정의되어 있으며 Buffer의 내용을 Audio DataFile에 저장한다
+2. 오디오 
