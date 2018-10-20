@@ -39,5 +39,4 @@ the audio queue supplies the value for this parameter, if the audio data is in a
 즉, VBR(variable bitrate)로 Recording 할 경우 사용된다
 
 
-<br/>
 [참조 사이트](https://developer.apple.com/documentation/audiotoolbox/1501687-audioqueuenewinput)
