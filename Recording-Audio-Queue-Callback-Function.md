@@ -37,3 +37,7 @@ If you are recording to a VBR (variable bitrate) format, the audio queue supplie
 <br/>
 the audio queue supplies the value for this parameter, if the audio data is in a VBR format, and your callback passes it on to the AudioFileWritePackets function (declared in the AudioFile.h header file)
 즉, VBR(variable bitrate)로 Recording 할 경우 사용된다
+
+
+<br/>
+[참조 사이트](https://developer.apple.com/documentation/audiotoolbox/1501687-audioqueuenewinput)
