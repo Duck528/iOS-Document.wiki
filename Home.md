@@ -4,6 +4,7 @@
 - [Recording Process](https://github.com/Duck528/iOS-Document/wiki/Recording-Process)
 - [Playback Progress](https://github.com/Duck528/iOS-Document/wiki/Playback-Process)
 - [Recording Audio Queue Callback](https://github.com/Duck528/iOS-Document/wiki/Recording-Audio-Queue-Callback-Function)
+- [AudioQueue 버퍼 사이즈 설정](https://github.com/Duck528/iOS-Document/wiki/Audio-Queue-Buffer-%EC%82%AC%EC%9D%B4%EC%A6%88-%EC%84%A4%EC%A0%95)
 - [Recording Audio](https://github.com/Duck528/iOS-Document/wiki/Recording-Audio-Using-Audio-Queue-Service)
 - [Set up Audio format for Recording](https://github.com/Duck528/iOS-Document/wiki/Set-up-Audio-Format-for-Recording)
 - [Create Recording Audio Queue](https://github.com/Duck528/iOS-Document/wiki/Create-a-Recording-Audio-Queue)
