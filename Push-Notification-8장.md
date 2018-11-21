@@ -1,0 +1,4 @@
+#### 요약
+- 일반적으로 Notication은 App이 Background 또는 Terminated 상태인 경우만 활성화되지만, `userNotificationCenter(_:willPresent:withCompletionHandler:)` 메서드를 사용해 Foreground 상태에서도 Notification 알림을 받을 수 있다. 이를 위해서 UNUserNotificationCenter의 Delegate를 설정해 주어야 한다
+- 사용자가 Push Notification을 탭하면 Delegate `userNotificationCenter(_:didReceive:withCompletionHandler:)` 메서드 안에 행동할 코드를 작성한다. 중요한 점은 `completionHandler`는 코드의 마지막에 호출되어야 하기 때문에 `defer` 키워드를 사용해 가장 마지막에 호출됨이 보장되도록 한다
+- `SilentNotification`은 데이터를 미리 로드함으로써 사용자에게 데이터를 더 빠르게 전달할 수 있도록 할 수 있다. 만약, 서버로부터 잘못된 형식의 데이터를 수신하였다면 단순히 `completionHandler`에 `.noData`를 기입한다. 올바른 데이터가 전달된 경우 `.newData`를 실패한 경우 `.failed`를 넘겨준다 
